@@ -1,0 +1,168 @@
+{
+  "protocol": "v2 fixed stress suite and component ablations",
+  "planned_train_seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+  ],
+  "completed_train_seeds": {
+    "structured_qmix": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109
+    ],
+    "structured_optional_reject": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109
+    ],
+    "structured_no_gru": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "structured_no_fairness": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "structured_no_energy": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ]
+  },
+  "eval_seeds": [
+    6000,
+    6001,
+    6002,
+    6003,
+    6004,
+    6005,
+    6006,
+    6007
+  ],
+  "stresses": [
+    {
+      "name": "baseline_024",
+      "arrival": 0.24,
+      "cpu_range": null,
+      "memory_range": null,
+      "deadline_factor": 1.0,
+      "max_queue": 8
+    },
+    {
+      "name": "baseline_036",
+      "arrival": 0.36,
+      "cpu_range": null,
+      "memory_range": null,
+      "deadline_factor": 1.0,
+      "max_queue": 8
+    },
+    {
+      "name": "hetero_strong_024",
+      "arrival": 0.24,
+      "cpu_range": [
+        10.0,
+        75.0
+      ],
+      "memory_range": [
+        10.0,
+        80.0
+      ],
+      "deadline_factor": 1.0,
+      "max_queue": 8
+    },
+    {
+      "name": "deadlines_tight_024",
+      "arrival": 0.24,
+      "cpu_range": null,
+      "memory_range": null,
+      "deadline_factor": 0.7,
+      "max_queue": 8
+    },
+    {
+      "name": "contention_024",
+      "arrival": 0.24,
+      "cpu_range": null,
+      "memory_range": null,
+      "deadline_factor": 1.0,
+      "max_queue": 2
+    },
+    {
+      "name": "combined_024",
+      "arrival": 0.24,
+      "cpu_range": [
+        10.0,
+        75.0
+      ],
+      "memory_range": [
+        10.0,
+        80.0
+      ],
+      "deadline_factor": 0.7,
+      "max_queue": 2
+    }
+  ],
+  "metrics": [
+    "dcr",
+    "trr",
+    "mrt",
+    "jain",
+    "energy_proxy"
+  ],
+  "methods": [
+    "structured_qmix",
+    "structured_optional_reject",
+    "structured_no_gru",
+    "structured_no_fairness",
+    "structured_no_energy"
+  ],
+  "statistical_unit": "independently trained model, averaged over 8 fixed held-out streams",
+  "paired_t_ci": "95% t-interval across paired training seeds, conditional on 8 test streams",
+  "multiple_testing": "Holm across 4 sign-flip tests within each stress",
+  "limitations": [
+    "Synthetic simulator; not a calibrated real deployment",
+    "Fixed held-out streams; confidence intervals do not account for population-level stream uncertainty",
+    "Hyperparameters not tuned separately per stress regime",
+    "Energy proxy is not measured electrical energy",
+    "Feasibility mask contains public information about node availability"
+  ]
+}

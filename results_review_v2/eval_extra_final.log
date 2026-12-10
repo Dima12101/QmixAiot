@@ -1,0 +1,60 @@
+EVALUATED baseline_024 structured_qmix 105 records 1536
+EVALUATED baseline_024 structured_qmix 106 records 1536
+EVALUATED baseline_024 structured_qmix 107 records 1536
+EVALUATED baseline_024 structured_qmix 108 records 1544
+EVALUATED baseline_024 structured_qmix 109 records 1552
+MISSING structured_optional_reject 109
+EVALUATED baseline_024 structured_optional_reject 105 records 1552
+EVALUATED baseline_024 structured_optional_reject 106 records 1552
+EVALUATED baseline_024 structured_optional_reject 107 records 1560
+EVALUATED baseline_024 structured_optional_reject 108 records 1568
+EVALUATED baseline_036 structured_qmix 105 records 1568
+EVALUATED baseline_036 structured_qmix 106 records 1568
+EVALUATED baseline_036 structured_qmix 107 records 1568
+EVALUATED baseline_036 structured_qmix 108 records 1576
+EVALUATED baseline_036 structured_qmix 109 records 1584
+MISSING structured_optional_reject 109
+EVALUATED baseline_036 structured_optional_reject 105 records 1584
+EVALUATED baseline_036 structured_optional_reject 106 records 1584
+EVALUATED baseline_036 structured_optional_reject 107 records 1592
+EVALUATED baseline_036 structured_optional_reject 108 records 1600
+EVALUATED hetero_strong_024 structured_qmix 105 records 1600
+EVALUATED hetero_strong_024 structured_qmix 106 records 1600
+EVALUATED hetero_strong_024 structured_qmix 107 records 1600
+EVALUATED hetero_strong_024 structured_qmix 108 records 1608
+EVALUATED hetero_strong_024 structured_qmix 109 records 1616
+MISSING structured_optional_reject 109
+EVALUATED hetero_strong_024 structured_optional_reject 105 records 1616
+EVALUATED hetero_strong_024 structured_optional_reject 106 records 1616
+EVALUATED hetero_strong_024 structured_optional_reject 107 records 1624
+EVALUATED hetero_strong_024 structured_optional_reject 108 records 1632
+EVALUATED deadlines_tight_024 structured_qmix 105 records 1632
+EVALUATED deadlines_tight_024 structured_qmix 106 records 1632
+EVALUATED deadlines_tight_024 structured_qmix 107 records 1632
+EVALUATED deadlines_tight_024 structured_qmix 108 records 1640
+EVALUATED deadlines_tight_024 structured_qmix 109 records 1648
+MISSING structured_optional_reject 109
+EVALUATED deadlines_tight_024 structured_optional_reject 105 records 1648
+EVALUATED deadlines_tight_024 structured_optional_reject 106 records 1648
+EVALUATED deadlines_tight_024 structured_optional_reject 107 records 1656
+EVALUATED deadlines_tight_024 structured_optional_reject 108 records 1664
+EVALUATED contention_024 structured_qmix 105 records 1664
+EVALUATED contention_024 structured_qmix 106 records 1664
+EVALUATED contention_024 structured_qmix 107 records 1664
+EVALUATED contention_024 structured_qmix 108 records 1672
+EVALUATED contention_024 structured_qmix 109 records 1680
+MISSING structured_optional_reject 109
+EVALUATED contention_024 structured_optional_reject 105 records 1680
+EVALUATED contention_024 structured_optional_reject 106 records 1680
+EVALUATED contention_024 structured_optional_reject 107 records 1688
+EVALUATED contention_024 structured_optional_reject 108 records 1696
+EVALUATED combined_024 structured_qmix 105 records 1696
+EVALUATED combined_024 structured_qmix 106 records 1696
+EVALUATED combined_024 structured_qmix 107 records 1696
+EVALUATED combined_024 structured_qmix 108 records 1704
+EVALUATED combined_024 structured_qmix 109 records 1712
+MISSING structured_optional_reject 109
+EVALUATED combined_024 structured_optional_reject 105 records 1712
+EVALUATED combined_024 structured_optional_reject 106 records 1712
+EVALUATED combined_024 structured_optional_reject 107 records 1720
+EVALUATED combined_024 structured_optional_reject 108 records 1728

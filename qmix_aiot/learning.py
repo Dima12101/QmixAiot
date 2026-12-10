@@ -47,12 +47,12 @@ class AgentNetwork(nn.Module):
 class TargetwiseAgentNetwork(nn.Module):
     """Parameter-shared target scorer with task history and resource pairs."""
 
-    def __init__(self, n_nodes: int, hidden_dim: int = 48):
+    def __init__(self, n_nodes: int, hidden_dim: int = 48, recurrent: bool = True):
         super().__init__()
         self.n_nodes = n_nodes
         self.hidden_dim = hidden_dim
         self.local_encoder = nn.Sequential(nn.Linear(10, hidden_dim), nn.ReLU())
-        self.gru = nn.GRU(hidden_dim, hidden_dim, batch_first=True)
+        self.gru = nn.GRU(hidden_dim, hidden_dim, batch_first=True) if recurrent else None
         self.target_encoder = nn.Sequential(
             nn.Linear(8, hidden_dim), nn.ReLU(), nn.Linear(hidden_dim, hidden_dim), nn.ReLU(),
         )
@@ -66,8 +66,13 @@ class TargetwiseAgentNetwork(nn.Module):
             raise ValueError("Expected one agent and advertised feature block per node")
         local = obs[..., :10]
         embedded = self.local_encoder(local.reshape(b * k, t, 10))
-        first = None if hidden is None else hidden.reshape(1, b * k, self.hidden_dim)
-        context, next_hidden = self.gru(embedded, first)
+        if self.gru is not None:
+            first = None if hidden is None else hidden.reshape(1, b * k, self.hidden_dim)
+            context, next_hidden = self.gru(embedded, first)
+            final_hidden = next_hidden.reshape(b, k, self.hidden_dim)
+        else:
+            context = embedded
+            final_hidden = embedded[:, -1, :].reshape(b, k, self.hidden_dim)
         context = context.reshape(b, k, t, self.hidden_dim)
         public = obs[..., 10:10 + 4 * n].reshape(b, k, t, n, 4)
         latency = obs[..., 10 + 4 * n:10 + 5 * n].unsqueeze(-1)
@@ -81,7 +86,7 @@ class TargetwiseAgentNetwork(nn.Module):
         agent_query = self.query(context).unsqueeze(-2)
         scores = (agent_query * target_embed).sum(-1) / (self.hidden_dim ** 0.5)
         reject = self.reject_head(context)
-        return torch.cat([reject, scores], dim=-1), next_hidden.reshape(b, k, self.hidden_dim)
+        return torch.cat([reject, scores], dim=-1), final_hidden
 
 
 class QMIXMixer(nn.Module):
@@ -129,7 +134,7 @@ class Learner:
         lr: float = .0004,
         gamma: float = .98,
     ):
-        if method not in {"adapted_qmix", "vanilla_qmix", "iql", "no_gru", "no_masks", "no_fairness", "no_energy", "no_public", "work_conserving_qmix", "structured_qmix", "structured_no_public", "structured_optional_reject"}:
+        if method not in {"adapted_qmix", "vanilla_qmix", "iql", "no_gru", "no_masks", "no_fairness", "no_energy", "no_public", "work_conserving_qmix", "structured_qmix", "structured_no_public", "structured_optional_reject", "structured_no_gru", "structured_no_fairness", "structured_no_energy"}:
             raise ValueError(method)
         self.method = method
         self.config = config
@@ -141,7 +146,7 @@ class Learner:
         dims = IoTEdgeEnvironment(config, seed).obs_dim
         state_dim = 5 * n + 2
         self.agents = (
-            TargetwiseAgentNetwork(n) if method.startswith("structured_")
+            TargetwiseAgentNetwork(n, recurrent=(method != "structured_no_gru")) if method.startswith("structured_")
             else AgentNetwork(dims, a, recurrent=method != "no_gru")
         )
         self.target_agents = deepcopy(self.agents)
@@ -163,7 +168,7 @@ class Learner:
 
     @property
     def work_conserving(self) -> bool:
-        return self.method in {"work_conserving_qmix", "structured_qmix", "structured_no_public"}
+        return self.method in {"work_conserving_qmix", "structured_qmix", "structured_no_public", "structured_no_gru", "structured_no_fairness", "structured_no_energy"}
 
     def action_mask(self, environment: IoTEdgeEnvironment) -> np.ndarray:
         mask = environment.action_masks(constrained=self.uses_masks)
@@ -175,7 +180,11 @@ class Learner:
     def reward_component(self) -> str:
         if self.method == "vanilla_qmix":
             return "baseline"
-        return self.method if self.method in {"no_fairness", "no_energy"} else "full"
+        if self.method in {"no_fairness", "structured_no_fairness"}:
+            return "no_fairness"
+        if self.method in {"no_energy", "structured_no_energy"}:
+            return "no_energy"
+        return "full"
 
     def prepare_observation(self, obs: np.ndarray) -> np.ndarray:
         # Standard QMIX baseline: local resource and task summaries only;

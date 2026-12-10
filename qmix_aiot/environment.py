@@ -40,12 +40,23 @@ class EnvironmentConfig:
     scenario: str = "stable"
     max_pending: int = 12
     max_queue: int = 8
+    # Optional stress-test parameters. Defaults reproduce the original model.
+    cpu_range_override: tuple[float, float] | None = None
+    memory_range_override: tuple[float, float] | None = None
+    deadline_factor: float = 1.0
 
     def __post_init__(self):
         if self.nodes < 2 or self.devices < 1 or self.horizon < 5:
             raise ValueError("Need at least 2 nodes, 1 device and 5 steps")
         if self.scenario not in {"stable", "peaks", "failures", "heterogeneous"}:
             raise ValueError("Unrecognized scenario")
+        if self.deadline_factor <= 0:
+            raise ValueError("deadline_factor must be positive")
+        for bounds in (self.cpu_range_override, self.memory_range_override):
+            if bounds is not None and not (0 < bounds[0] < bounds[1]):
+                raise ValueError("invalid resource range")
+        if self.max_queue < 1:
+            raise ValueError("max_queue must be positive")
 
 
 class IoTEdgeEnvironment:
@@ -73,12 +84,13 @@ class IoTEdgeEnvironment:
             self.seed = int(seed)
         self.rng = np.random.default_rng(self.seed)
         cfg = self.config
-        if cfg.scenario == "heterogeneous":
-            self.cpu = self.rng.uniform(15.0, 60.0, cfg.nodes)
-            self.memory = self.rng.uniform(12.0, 64.0, cfg.nodes)
-        else:
-            self.cpu = self.rng.uniform(25.0, 40.0, cfg.nodes)
-            self.memory = self.rng.uniform(24.0, 48.0, cfg.nodes)
+        # Exactly one CPU and memory draw per node, regardless of regime.
+        # Thus a fixed evaluation seed produces identical task arrivals and
+        # link parameters when only resource ranges are varied.
+        cpu_range = (15.0, 60.0) if cfg.scenario == "heterogeneous" else (25.0, 40.0)
+        memory_range = (12.0, 64.0) if cfg.scenario == "heterogeneous" else (24.0, 48.0)
+        self.cpu = self.rng.uniform(*(cfg.cpu_range_override or cpu_range), cfg.nodes)
+        self.memory = self.rng.uniform(*(cfg.memory_range_override or memory_range), cfg.nodes)
         self.link_latency = self.rng.uniform(0.03, 0.30, (cfg.nodes, cfg.nodes))
         self.link_bandwidth = self.rng.uniform(8.0, 50.0, (cfg.nodes, cfg.nodes))
         np.fill_diagonal(self.link_latency, 0.0)
@@ -122,7 +134,7 @@ class IoTEdgeEnvironment:
                     work=float(self.rng.uniform(14, 75)),
                     memory=float(self.rng.uniform(1, 11)),
                     input_mb=float(self.rng.uniform(.1, 3.0)),
-                    deadline=float(self.t + self.rng.uniform(3, 12)),
+                    deadline=float(self.t + self.rng.uniform(3, 12) * cfg.deadline_factor),
                     priority=float(self.rng.uniform(.5, 1)),
                 )
                 self.tasks[task.identifier] = task
